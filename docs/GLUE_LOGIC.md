@@ -42,12 +42,13 @@ Signals: A15=0, A14=0
 Device: 62256 (32KB SRAM, only use 16KB)
 ```
 
-### Peripheral Space ($00:4000 - $00:BFFF) - 32KB
+### Peripheral Space ($00:4000 - $00:7FFF) - 16KB
 ```
 Decode Logic:
   PERIPH_EN = /A15 AND A14
 
 Base at $4000: A15=0, A14=1
+Note: A15 must be 0 for both RAM and Peripherals, A14 distinguishes them
 ```
 
 #### Peripheral Sub-Decoding (Bank 0 Only)
@@ -59,19 +60,20 @@ Using A4-A5 for peripheral selection (16-byte addressing):
 | Local UART | $4000 | 0 | 0 | PERIPH_EN AND /A5 AND /A4 |
 | LCD 6522 | $4010 | 0 | 1 | PERIPH_EN AND /A5 AND A4 |
 | IDE 6522 | $4020 | 1 | 0 | PERIPH_EN AND A5 AND /A4 |
-| Reserved | $4030-$BFFF | - | - | Available for expansion |
+| Reserved | $4030-$7FFF | - | - | Available for expansion |
 
-**Note**: User UARTs are NOT in Bank 0. Each user UART is located at offset $0000 in its respective user bank ($10, $12, $14, $16, $18, $1A, $1C).
+**Note**: User UARTs are NOT in Bank 0. Each user UART is located at offset $C000 in its respective user bank ($10, $12, $14, $16, $18, $1A, $1C).
 
 **Implementation Suggestion**: Use 74HC139 (2-to-4 decoder) or simple discrete logic for Bank 0 peripheral decoding.
 
-### System ROM ($00:C000 - $00:FFFF) - 32KB
+### System ROM ($00:8000 - $00:FFFF) - 32KB
 ```
 Decode Logic:
-  /ROM_CS = A15 AND A14
+  /ROM_CS = A15
 
-Signals: A15=1, A14=1
+Signals: A15=1 (A14 can be 0 or 1, covering $8000-$FFFF)
 Device: 28C256 EEPROM (32KB) or SST39SF040 Flash
+Note: ROM active for entire upper 32KB of Bank 0
 ```
 
 ## Bank Switching Logic

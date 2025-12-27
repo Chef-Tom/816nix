@@ -1,8 +1,8 @@
 # 816NIX Peripheral Address Map
 
-## Bank 0 Peripheral Space ($00:4000 - $00:BFFF)
+## Bank 0 Peripheral Space ($00:4000 - $00:7FFF)
 
-Total peripheral space: 32KB (sufficient for all system peripherals with room for expansion)
+Total peripheral space: 16KB (sufficient for all system peripherals with room for expansion)
 
 ## Peripheral Allocation
 
@@ -11,7 +11,7 @@ Total peripheral space: 32KB (sufficient for all system peripherals with room fo
 | $00:4000-$00:400F | 16B | Local UART | WDC 6551 ACIA - Local console/terminal |
 | $00:4010-$00:401F | 16B | LCD Controller | 6522 VIA - 4x20 LCD display |
 | $00:4020-$00:402F | 16B | IDE Controller | 6522 VIA - IDE/ATA interface |
-| $00:4030-$00:BFFF | ~32KB | Reserved | Future expansion (RTC, GPIO, etc.) |
+| $00:4030-$00:7FFF | ~16KB | Reserved | Future expansion (RTC, GPIO, etc.) |
 
 ## WDC 6551 ACIA Register Map
 
@@ -36,17 +36,17 @@ Each UART occupies 4 registers (mirrored 4 times in 16-byte space):
 
 ### User UARTs (In User Banks $10-$1C)
 - **7 UARTs total** - one per remote user, located in their respective banks
-- **NOT in Bank 0** - Each UART is at offset $0000 in its user's bank
+- **NOT in Bank 0** - Each UART is at offset $C000 in its user's bank
 - **IRQ Lines**: Dedicated per UART (see glue logic doc)
 - **Default Config**: Same as local console
 - **Bank Mapping**:
-  - User 0 → $10:0000-$10:000F (Bank $10)
-  - User 1 → $12:0000-$12:000F (Bank $12)
-  - User 2 → $14:0000-$14:000F (Bank $14)
-  - User 3 → $16:0000-$16:000F (Bank $16)
-  - User 4 → $18:0000-$18:000F (Bank $18)
-  - User 5 → $1A:0000-$1A:000F (Bank $1A)
-  - User 6 → $1C:0000-$1C:000F (Bank $1C)
+  - User 0 → $10:C000-$10:C00F (Bank $10, offset $C000)
+  - User 1 → $12:C000-$12:C00F (Bank $12, offset $C000)
+  - User 2 → $14:C000-$14:C00F (Bank $14, offset $C000)
+  - User 3 → $16:C000-$16:C00F (Bank $16, offset $C000)
+  - User 4 → $18:C000-$18:C00F (Bank $18, offset $C000)
+  - User 5 → $1A:C000-$1A:C00F (Bank $1A, offset $C000)
+  - User 6 → $1C:C000-$1C:C00F (Bank $1C, offset $C000)
 
 ## 6522 VIA - LCD Controller ($00:4010-$00:401F)
 
@@ -128,7 +128,7 @@ The peripheral space allows for adding:
 - Sound generator (SID, YM2149, etc.)
 - Additional storage controllers
 
-Addresses $00:40A0-$00:BFFF remain available (~31KB).
+Addresses $00:4030-$00:7FFF remain available (~16KB).
 
 ## Design Notes
 

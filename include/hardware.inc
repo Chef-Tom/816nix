@@ -12,12 +12,12 @@ SYS_RAM_SIZE    = $4000         ; 16KB
 
 ; Peripheral Base
 PERIPH_BASE     = $4000
-PERIPH_END      = $BFFF
+PERIPH_END      = $7FFF
 
 ; System ROM
-SYS_ROM_START   = $C000
+SYS_ROM_START   = $8000
 SYS_ROM_END     = $FFFF
-SYS_ROM_SIZE    = $4000         ; 16KB
+SYS_ROM_SIZE    = $8000         ; 32KB
 
 ;==============================================================================
 ; PERIPHERALS - BASE ADDRESSES
@@ -72,17 +72,17 @@ IDE_IFR         = IDE_VIA + 13  ; Interrupt Flag
 IDE_IER         = IDE_VIA + 14  ; Interrupt Enable
 
 ; User UARTs (6551 ACIA) - Located in User Banks, NOT Bank 0
-; Each user's UART is at offset $0000 in their respective bank
+; Each user's UART is at offset $C000 in their respective bank
 ; Access via bank switching to user's bank
-; User 0: Bank $10, offset $0000 ($10:0000)
-; User 1: Bank $12, offset $0000 ($12:0000)
-; User 2: Bank $14, offset $0000 ($14:0000)
-; User 3: Bank $16, offset $0000 ($16:0000)
-; User 4: Bank $18, offset $0000 ($18:0000)
-; User 5: Bank $1A, offset $0000 ($1A:0000)
-; User 6: Bank $1C, offset $0000 ($1C:0000)
+; User 0: Bank $10, offset $C000 ($10:C000)
+; User 1: Bank $12, offset $C000 ($12:C000)
+; User 2: Bank $14, offset $C000 ($14:C000)
+; User 3: Bank $16, offset $C000 ($16:C000)
+; User 4: Bank $18, offset $C000 ($18:C000)
+; User 5: Bank $1A, offset $C000 ($1A:C000)
+; User 6: Bank $1C, offset $C000 ($1C:C000)
 
-UART_USER_OFFSET = $0000       ; Offset in user bank where UART is located
+UART_USER_OFFSET = $C000       ; Offset in user bank where UART is located
 
 ;==============================================================================
 ; UART (6551) REGISTER OFFSETS
@@ -203,44 +203,44 @@ MON_WORK_SIZE   = $80
 ;==============================================================================
 
 ; Console I/O
-COUT            = $C000         ; Output character in A
-CIN             = $C003         ; Input character to A
-CSTAT           = $C006         ; Check console status
-CSTR            = $C009         ; Output string
-CHEX            = $C00C         ; Output byte as hex
-CHEX16          = $C00F         ; Output 16-bit as hex
+COUT            = $8000         ; Output character in A
+CIN             = $8003         ; Input character to A
+CSTAT           = $8006         ; Check console status
+CSTR            = $8009         ; Output string
+CHEX            = $800C         ; Output byte as hex
+CHEX16          = $800F         ; Output 16-bit as hex
 
 ; LCD Routines
-LCD_INIT        = $C100         ; Initialize LCD
-LCD_CLEAR       = $C103         ; Clear LCD
-LCD_HOME        = $C106         ; LCD home
-LCD_CHAR        = $C109         ; Output character to LCD
-LCD_STR         = $C10C         ; Output string to LCD
-LCD_POS         = $C10F         ; Position cursor
+LCD_INIT        = $8100         ; Initialize LCD
+LCD_CLEAR       = $8103         ; Clear LCD
+LCD_HOME        = $8106         ; LCD home
+LCD_CHAR        = $8109         ; Output character to LCD
+LCD_STR         = $810C         ; Output string to LCD
+LCD_POS         = $810F         ; Position cursor
 
 ; IDE Routines
-IDE_INIT        = $C200         ; Initialize IDE
-IDE_DETECT      = $C203         ; Detect IDE drives
-IDE_READ        = $C206         ; Read sector
-IDE_WRITE       = $C209         ; Write sector
-IDE_STATUS      = $C20C         ; Get IDE status
+IDE_INIT        = $8200         ; Initialize IDE
+IDE_DETECT      = $8203         ; Detect IDE drives
+IDE_READ        = $8206         ; Read sector
+IDE_WRITE       = $8209         ; Write sector
+IDE_STATUS      = $820C         ; Get IDE status
 
 ; Memory Utilities
-MEM_TEST        = $C300         ; Test memory
-MEM_COPY        = $C303         ; Copy memory
-MEM_FILL        = $C306         ; Fill memory
-MEM_CMP         = $C309         ; Compare memory
+MEM_TEST        = $8300         ; Test memory
+MEM_COPY        = $8303         ; Copy memory
+MEM_FILL        = $8306         ; Fill memory
+MEM_CMP         = $8309         ; Compare memory
 
 ; String Utilities
-STR_LEN         = $C400         ; Get string length
-STR_CPY         = $C403         ; Copy string
-STR_CMP         = $C406         ; Compare strings
-HEX_TO_BIN      = $C409         ; Hex ASCII to binary
-BIN_TO_HEX      = $C40C         ; Binary to hex ASCII
+STR_LEN         = $8400         ; Get string length
+STR_CPY         = $8403         ; Copy string
+STR_CMP         = $8406         ; Compare strings
+HEX_TO_BIN      = $8409         ; Hex ASCII to binary
+BIN_TO_HEX      = $840C         ; Binary to hex ASCII
 
 ; Delay Routines
-DELAY_MS        = $C500         ; Delay milliseconds
-DELAY_US        = $C503         ; Delay microseconds
+DELAY_MS        = $8500         ; Delay milliseconds
+DELAY_US        = $8503         ; Delay microseconds
 
 ;==============================================================================
 ; MISCELLANEOUS CONSTANTS

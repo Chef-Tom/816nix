@@ -30,8 +30,8 @@ A custom multi-user operating system designed for the WDC 65816 processor with c
 
 ### Bank 0 - System Bank (Boot)
 - `$0000-$3FFF`: 16KB System RAM
-- `$4000-$BFFF`: Peripheral Address Space
-- `$C000-$FFFF`: 32KB Boot ROM
+- `$4000-$7FFF`: 16KB Peripheral Address Space
+- `$8000-$FFFF`: 32KB Boot ROM
 
 ### Bank 1 - Extended System ROM
 - `$0000-$FFFF`: 64KB Extended ROM

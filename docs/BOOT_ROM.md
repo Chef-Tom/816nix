@@ -2,13 +2,13 @@
 
 ## Overview
 
-The Boot ROM resides in Bank $00 at addresses $C000-$FFFF (32KB). It must be compatible with 6502 emulation mode and provide the foundation for bringing up the system and transitioning to 65816 native mode.
+The Boot ROM resides in Bank $00 at addresses $8000-$FFFF (32KB). It must be compatible with 6502 emulation mode and provide the foundation for bringing up the system and transitioning to 65816 native mode.
 
 ## Boot ROM Memory Layout
 
 | Address Range | Size | Contents |
 |---------------|------|----------|
-| $C000-$DFFF | 8KB | System primitives and utilities |
+| $8000-$DFFF | 24KB | System primitives and utilities |
 | $E000-$F7FF | 6KB | WOZMON-style monitor |
 | $F800-$FFF9 | ~2KB | POST and boot code |
 | $FFFA-$FFFF | 6 bytes | Interrupt vectors |
@@ -133,63 +133,63 @@ Low-level routines that will be called by the OS and applications.
 
 ### Console I/O Primitives
 
-Located at known addresses in $C000-$CFFF:
+Located at known addresses in $8000-$8FFF:
 
 | Routine | Address | Description |
 |---------|---------|-------------|
-| `COUT` | $C000 | Output character in A to console |
-| `CIN` | $C003 | Input character from console to A |
-| `CSTAT` | $C006 | Check console status (Z=no data) |
-| `CSTR` | $C009 | Output null-terminated string (ptr in X/Y) |
-| `CHEX` | $C00C | Output byte in A as hex |
-| `CHEX16` | $C00F | Output 16-bit value in X/Y as hex |
+| `COUT` | $8000 | Output character in A to console |
+| `CIN` | $8003 | Input character from console to A |
+| `CSTAT` | $8006 | Check console status (Z=no data) |
+| `CSTR` | $8009 | Output null-terminated string (ptr in X/Y) |
+| `CHEX` | $800C | Output byte in A as hex |
+| `CHEX16` | $800F | Output 16-bit value in X/Y as hex |
 
 ### LCD Primitives
 
 | Routine | Address | Description |
 |---------|---------|-------------|
-| `LCD_INIT` | $C100 | Initialize LCD controller |
-| `LCD_CLEAR` | $C103 | Clear LCD display |
-| `LCD_HOME` | $C106 | Move cursor to home position |
-| `LCD_CHAR` | $C109 | Output character in A to LCD |
-| `LCD_STR` | $C10C | Output string (ptr in X/Y) to LCD |
-| `LCD_POS` | $C10F | Position cursor (row in A, col in X) |
+| `LCD_INIT` | $8100 | Initialize LCD controller |
+| `LCD_CLEAR` | $8103 | Clear LCD display |
+| `LCD_HOME` | $8106 | Move cursor to home position |
+| `LCD_CHAR` | $8109 | Output character in A to LCD |
+| `LCD_STR` | $810C | Output string (ptr in X/Y) to LCD |
+| `LCD_POS` | $810F | Position cursor (row in A, col in X) |
 
 ### IDE Primitives
 
 | Routine | Address | Description |
 |---------|---------|-------------|
-| `IDE_INIT` | $C200 | Initialize IDE controller |
-| `IDE_DETECT` | $C203 | Detect IDE drives |
-| `IDE_READ` | $C206 | Read sector (LBA in X/Y, buf in A) |
-| `IDE_WRITE` | $C209 | Write sector |
-| `IDE_STATUS` | $C20C | Get IDE status |
+| `IDE_INIT` | $8200 | Initialize IDE controller |
+| `IDE_DETECT` | $8203 | Detect IDE drives |
+| `IDE_READ` | $8206 | Read sector (LBA in X/Y, buf in A) |
+| `IDE_WRITE` | $8209 | Write sector |
+| `IDE_STATUS` | $820C | Get IDE status |
 
 ### Memory Utilities
 
 | Routine | Address | Description |
 |---------|---------|-------------|
-| `MEM_TEST` | $C300 | Test memory range |
-| `MEM_COPY` | $C303 | Copy memory block |
-| `MEM_FILL` | $C306 | Fill memory with pattern |
-| `MEM_CMP` | $C309 | Compare memory blocks |
+| `MEM_TEST` | $8300 | Test memory range |
+| `MEM_COPY` | $8303 | Copy memory block |
+| `MEM_FILL` | $8306 | Fill memory with pattern |
+| `MEM_CMP` | $8309 | Compare memory blocks |
 
 ### String Utilities
 
 | Routine | Address | Description |
 |---------|---------|-------------|
-| `STR_LEN` | $C400 | Get string length |
-| `STR_CPY` | $C403 | Copy string |
-| `STR_CMP` | $C406 | Compare strings |
-| `HEX_TO_BIN` | $C409 | Convert hex ASCII to binary |
-| `BIN_TO_HEX` | $C40C | Convert binary to hex ASCII |
+| `STR_LEN` | $8400 | Get string length |
+| `STR_CPY` | $8403 | Copy string |
+| `STR_CMP` | $8406 | Compare strings |
+| `HEX_TO_BIN` | $8409 | Convert hex ASCII to binary |
+| `BIN_TO_HEX` | $840C | Convert binary to hex ASCII |
 
 ### Delay Routines
 
 | Routine | Address | Description |
 |---------|---------|-------------|
-| `DELAY_MS` | $C500 | Delay A milliseconds (1MHz clock) |
-| `DELAY_US` | $C503 | Delay A microseconds |
+| `DELAY_MS` | $8500 | Delay A milliseconds (1MHz clock) |
+| `DELAY_US` | $8503 | Delay A microseconds |
 
 ## Interrupt Handlers
 
@@ -251,7 +251,7 @@ LCD_DDRA        = LCD_VIA + 3
 IDE_VIA         = $4020
 
 ; System ROM
-SYS_ROM_START   = $C000
+SYS_ROM_START   = $8000
 SYS_ROM_END     = $FFFF
 
 ; Monitor workspace
@@ -308,7 +308,7 @@ LCD: "ERROR: E01"
 
 1. **Write in Assembly**: Use ca65 assembler
 2. **Include Files**: Hardware definitions, macros
-3. **Build**: Link to create binary at $C000
+3. **Build**: Link to create binary at $8000
 4. **Pad**: Ensure 32KB total
 5. **Checksum**: Add checksum at end
 6. **Program**: Burn to EEPROM/Flash
@@ -347,11 +347,11 @@ Files needed:
 Linker configuration:
 ```
 MEMORY {
-    ROM: start = $C000, size = $4000, fill = yes, fillval = $EA;
+    ROM: start = $8000, size = $8000, fill = yes, fillval = $EA;
 }
 
 SEGMENTS {
-    PRIMITIVES: load = ROM, start = $C000;
+    PRIMITIVES: load = ROM, start = $8000;
     MONITOR: load = ROM, start = $E000;
     BOOT: load = ROM, start = $F800;
     VECTORS: load = ROM, start = $FFFA;

@@ -16,15 +16,15 @@ Bank 0 must remain compatible with 6502 emulation mode as the 65816 boots in thi
 | Address Range | Size  | Description                    |
 |---------------|-------|--------------------------------|
 | $00:0000-$00:3FFF | 16KB  | System RAM                     |
-| $00:4000-$00:BFFF | 32KB  | Peripheral Address Space       |
-| $00:C000-$00:FFFF | 32KB  | System ROM (Boot ROM)          |
+| $00:4000-$00:7FFF | 16KB  | Peripheral Address Space       |
+| $00:8000-$00:FFFF | 32KB  | System ROM (Boot ROM)          |
 
 ### System RAM ($00:0000 - $00:3FFF)
 - Zero Page: $00:0000-$00:00FF
 - Stack Page: $00:0100-$00:01FF
 - General Purpose: $00:0200-$00:3FFF
 
-### System ROM ($00:C000 - $00:FFFF)
+### System ROM ($00:8000 - $00:FFFF)
 - WOZMON-style monitor
 - System primitives for IDE, console, LCD
 - Boot code and POST
@@ -68,20 +68,56 @@ Each user's first bank follows this layout:
 
 | Offset        | Size  | Description                    |
 |---------------|-------|--------------------------------|
-| $xx:0000-$xx:000F | 16B   | WDC 6551 ACIA (User UART)      |
-| $xx:0010-$xx:3FFF | ~16KB | Reserved for future peripherals |
-| $xx:4000-$xx:FFFF | 48KB  | User RAM                       |
+| $xx:0000-$xx:00FF | 256B  | User Direct Page (relocated DP) |
+| $xx:0100-$xx:05FF | 1.25KB | User Stack                     |
+| $xx:0600-$xx:BFFF | ~46KB | User RAM (code, data, BSS)     |
+| $xx:C000-$xx:C00F | 16B   | WDC 6551 ACIA (User UART)      |
+| $xx:C010-$xx:FFFF | ~16KB | User RAM (additional)          |
 
 Example for User 0:
-- UART: $10:0000-$10:000F
-- Reserved: $10:0010-$10:3FFF
-- RAM: $10:4000-$10:FFFF
+- Direct Page: $10:0000-$10:00FF (accessed via Direct Page Register)
+- Stack: $10:0100-$10:05FF (accessed via Stack Pointer)
+- RAM: $10:0600-$10:BFFF (46KB)
+- UART: $10:C000-$10:C00F
+- RAM: $10:C010-$10:FFFF (16KB)
 
 ### User Bank 2 Layout (Reserved Bank)
 
 | Offset        | Size  | Description                    |
 |---------------|-------|--------------------------------|
 | $xx:0000-$xx:FFFF | 64KB  | Reserved (likely RAM in future) |
+
+### Context Switching and Register Relocation
+
+The 65816's ability to relocate the Direct Page and Stack enables efficient context switching:
+
+**System Context (Bank 0)**:
+- Direct Page Register (D) = $0000 → Direct Page at $00:0000-$00:00FF
+- Stack Pointer (S) = $01FF → Stack at $00:0100-$00:01FF
+- Data Bank Register (DBR) = $00
+
+**User Context** (e.g., User 0 in Bank $10):
+- Direct Page Register (D) = $0000 → Direct Page at $10:0000-$10:00FF
+- Stack Pointer (S) = $05FF → Stack at $10:0100-$10:05FF
+- Data Bank Register (DBR) = $10
+
+**Context Switch Process**:
+```assembly
+; Switch to User 0 context
+LDA     #BANK_USER0     ; $10
+PHA
+PLB                     ; DBR = $10 (Data Bank)
+LDA     #$0000
+TCD                     ; D = $0000 (Direct Page at $10:0000)
+LDA     #$05FF
+TCS                     ; S = $05FF (Stack top at $10:05FF)
+```
+
+This design allows:
+- No saving/restoring of Direct Page or Stack contents
+- Fast context switches (just set 3 registers)
+- Complete user isolation (each user has own workspace)
+- Natural memory layout (DP at $0000, Stack at $0100)
 
 ## Banks 1E-3D - System RAM
 
