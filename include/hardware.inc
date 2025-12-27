@@ -71,14 +71,18 @@ IDE_PCR         = IDE_VIA + 12  ; Peripheral Control
 IDE_IFR         = IDE_VIA + 13  ; Interrupt Flag
 IDE_IER         = IDE_VIA + 14  ; Interrupt Enable
 
-; Remote User UARTs (6551 ACIA)
-UART_USER0      = $4030
-UART_USER1      = $4040
-UART_USER2      = $4050
-UART_USER3      = $4060
-UART_USER4      = $4070
-UART_USER5      = $4080
-UART_USER6      = $4090
+; User UARTs (6551 ACIA) - Located in User Banks, NOT Bank 0
+; Each user's UART is at offset $0000 in their respective bank
+; Access via bank switching to user's bank
+; User 0: Bank $10, offset $0000 ($10:0000)
+; User 1: Bank $12, offset $0000 ($12:0000)
+; User 2: Bank $14, offset $0000 ($14:0000)
+; User 3: Bank $16, offset $0000 ($16:0000)
+; User 4: Bank $18, offset $0000 ($18:0000)
+; User 5: Bank $1A, offset $0000 ($1A:0000)
+; User 6: Bank $1C, offset $0000 ($1C:0000)
+
+UART_USER_OFFSET = $0000       ; Offset in user bank where UART is located
 
 ;==============================================================================
 ; UART (6551) REGISTER OFFSETS

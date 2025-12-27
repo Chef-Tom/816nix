@@ -50,24 +50,20 @@ Decode Logic:
 Base at $4000: A15=0, A14=1
 ```
 
-#### Peripheral Sub-Decoding
+#### Peripheral Sub-Decoding (Bank 0 Only)
 
-Using A4-A7 for peripheral selection (16-byte addressing):
+Using A4-A5 for peripheral selection (16-byte addressing):
 
-| Device | Address | A7 | A6 | A5 | A4 | Chip Select Logic |
-|--------|---------|----|----|----|----|-------------------|
-| Local UART | $4000 | 0 | 0 | 0 | 0 | PERIPH_EN AND /A7 AND /A6 AND /A5 AND /A4 |
-| LCD 6522 | $4010 | 0 | 0 | 0 | 1 | PERIPH_EN AND /A7 AND /A6 AND /A5 AND A4 |
-| IDE 6522 | $4020 | 0 | 0 | 1 | 0 | PERIPH_EN AND /A7 AND /A6 AND A5 AND /A4 |
-| User UART 0 | $4030 | 0 | 0 | 1 | 1 | PERIPH_EN AND /A7 AND /A6 AND A5 AND A4 |
-| User UART 1 | $4040 | 0 | 1 | 0 | 0 | PERIPH_EN AND /A7 AND A6 AND /A5 AND /A4 |
-| User UART 2 | $4050 | 0 | 1 | 0 | 1 | PERIPH_EN AND /A7 AND A6 AND /A5 AND A4 |
-| User UART 3 | $4060 | 0 | 1 | 1 | 0 | PERIPH_EN AND /A7 AND A6 AND A5 AND /A4 |
-| User UART 4 | $4070 | 0 | 1 | 1 | 1 | PERIPH_EN AND /A7 AND A6 AND A5 AND A4 |
-| User UART 5 | $4080 | 1 | 0 | 0 | 0 | PERIPH_EN AND A7 AND /A6 AND /A5 AND /A4 |
-| User UART 6 | $4090 | 1 | 0 | 0 | 1 | PERIPH_EN AND A7 AND /A6 AND /A5 AND A4 |
+| Device | Address | A5 | A4 | Chip Select Logic |
+|--------|---------|----|----|-------------------|
+| Local UART | $4000 | 0 | 0 | PERIPH_EN AND /A5 AND /A4 |
+| LCD 6522 | $4010 | 0 | 1 | PERIPH_EN AND /A5 AND A4 |
+| IDE 6522 | $4020 | 1 | 0 | PERIPH_EN AND A5 AND /A4 |
+| Reserved | $4030-$BFFF | - | - | Available for expansion |
 
-**Implementation Suggestion**: Use 74HC138 (3-to-8 decoder) or CPLD for peripheral decoding.
+**Note**: User UARTs are NOT in Bank 0. Each user UART is located at offset $0000 in its respective user bank ($10, $12, $14, $16, $18, $1A, $1C).
+
+**Implementation Suggestion**: Use 74HC139 (2-to-4 decoder) or simple discrete logic for Bank 0 peripheral decoding.
 
 ### System ROM ($00:C000 - $00:FFFF) - 32KB
 ```
@@ -166,28 +162,38 @@ Reset flip-flop after 1-2 cycles
 ## Interrupt Management
 
 ### Interrupt Sources
+
+#### Bank 0 Interrupts (System)
 1. Local Console UART (6551)
-2. 7× Remote User UARTs (6551)
-3. LCD Controller (6522) - optional
-4. IDE Controller (6522)
+2. LCD Controller (6522) - optional
+3. IDE Controller (6522)
+
+#### User Bank Interrupts
+- 7× User UARTs (6551) - one in each user bank ($10, $12, $14, $16, $18, $1A, $1C)
+- Each has dedicated IRQ line
+- Handled by OS scheduler/task switcher
 
 ### Interrupt Lines
 
 #### Option 1: Daisy Chain (Simple)
 ```
-All IRQ sources → Wired-OR → 65816 /IRQ
+Bank 0 IRQ sources → Wired-OR → 65816 /IRQ
+User UART IRQs → Separate wired-OR → Polled by OS
 Software polls status registers to find source
 ```
 
-#### Option 2: Priority Encoder (Recommended)
+#### Option 2: Dual Priority Encoder (Recommended)
 ```
-Use 74HC148 (8-to-3 priority encoder):
+System interrupts (74HC148 #1):
   Input 0 (highest): Local UART /IRQ
   Input 1: IDE 6522 /IRQ
-  Input 2-7: User UARTs /IRQ
+  Input 2: LCD 6522 /IRQ (if used)
 
-Outputs provide 3-bit interrupt vector
-Read via I/O port or latch to memory-mapped register
+User interrupts (74HC148 #2):
+  Input 0-6: User UART 0-6 /IRQ
+
+Both encoders feed into interrupt controller
+Outputs provide interrupt source identification
 ```
 
 #### Option 3: Full Vectored (Advanced)

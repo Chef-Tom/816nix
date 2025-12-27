@@ -11,14 +11,7 @@ Total peripheral space: 32KB (sufficient for all system peripherals with room fo
 | $00:4000-$00:400F | 16B | Local UART | WDC 6551 ACIA - Local console/terminal |
 | $00:4010-$00:401F | 16B | LCD Controller | 6522 VIA - 4x20 LCD display |
 | $00:4020-$00:402F | 16B | IDE Controller | 6522 VIA - IDE/ATA interface |
-| $00:4030-$00:403F | 16B | Remote UART 0 | WDC 6551 ACIA - User 0 |
-| $00:4040-$00:404F | 16B | Remote UART 1 | WDC 6551 ACIA - User 1 |
-| $00:4050-$00:405F | 16B | Remote UART 2 | WDC 6551 ACIA - User 2 |
-| $00:4060-$00:406F | 16B | Remote UART 3 | WDC 6551 ACIA - User 3 |
-| $00:4070-$00:407F | 16B | Remote UART 4 | WDC 6551 ACIA - User 4 |
-| $00:4080-$00:408F | 16B | Remote UART 5 | WDC 6551 ACIA - User 5 |
-| $00:4090-$00:409F | 16B | Remote UART 6 | WDC 6551 ACIA - User 6 |
-| $00:40A0-$00:BFFF | ~31KB | Reserved | Future expansion |
+| $00:4030-$00:BFFF | ~32KB | Reserved | Future expansion (RTC, GPIO, etc.) |
 
 ## WDC 6551 ACIA Register Map
 
@@ -33,7 +26,7 @@ Each UART occupies 4 registers (mirrored 4 times in 16-byte space):
 | +3 | CONTROL | R/W | Control Register (baud rate, word length) |
 
 ### Local Console UART ($00:4000-$00:400F)
-- **Base Address**: $4000
+- **Base Address**: $4000 (Bank 0)
 - **IRQ Line**: Dedicated (TBD - see glue logic doc)
 - **Default Config**:
   - 9600 baud (development @ 1MHz)
@@ -41,18 +34,19 @@ Each UART occupies 4 registers (mirrored 4 times in 16-byte space):
   - 8-N-1 (8 data bits, no parity, 1 stop bit)
   - RTS/CTS hardware flow control
 
-### Remote User UARTs ($00:4030-$00:409F)
-- **7 UARTs total** - one per remote user
+### User UARTs (In User Banks $10-$1C)
+- **7 UARTs total** - one per remote user, located in their respective banks
+- **NOT in Bank 0** - Each UART is at offset $0000 in its user's bank
 - **IRQ Lines**: Dedicated per UART (see glue logic doc)
 - **Default Config**: Same as local console
-- **User Mapping**:
-  - User 0 → $4030
-  - User 1 → $4040
-  - User 2 → $4050
-  - User 3 → $4060
-  - User 4 → $4070
-  - User 5 → $4080
-  - User 6 → $4090
+- **Bank Mapping**:
+  - User 0 → $10:0000-$10:000F (Bank $10)
+  - User 1 → $12:0000-$12:000F (Bank $12)
+  - User 2 → $14:0000-$14:000F (Bank $14)
+  - User 3 → $16:0000-$16:000F (Bank $16)
+  - User 4 → $18:0000-$18:000F (Bank $18)
+  - User 5 → $1A:0000-$1A:000F (Bank $1A)
+  - User 6 → $1C:0000-$1C:000F (Bank $1C)
 
 ## 6522 VIA - LCD Controller ($00:4010-$00:401F)
 
@@ -109,13 +103,17 @@ Separate chip selects and register addressing will be handled by glue logic:
 
 Since we're using dedicated interrupts per peripheral:
 
-### IRQ Priority (Hardware Implementation Dependent)
+### Bank 0 IRQ Priority (Hardware Implementation Dependent)
 1. **Highest**: NMI (reserved for critical errors)
 2. Local Console UART
 3. IDE Controller
-4. Remote UART 0-6 (equal priority, polled in order)
-5. LCD Controller (if interrupts needed)
-6. **Lowest**: Unused
+4. LCD Controller (if interrupts needed)
+5. **Lowest**: Unused
+
+### User Bank Interrupts
+- Each user UART has its own dedicated IRQ line
+- These are handled separately from Bank 0 interrupts
+- User context switching will poll user UART interrupts in priority order (User 0-6)
 
 ### BRK/IRQ Vector: $00:FFFE-$00:FFFF
 ### NMI Vector: $00:FFFA-$00:FFFB
